@@ -2,7 +2,8 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from database import connect_database
+from database import connect_database, create_table
+from generate_data import generate_history
 
 st.set_page_config(
     page_title="Manufacturing Intelligence",
@@ -49,7 +50,30 @@ st.caption(
 )
 
 st.divider()
+@st.cache_resource
+def initialize_database():
 
+    create_table()
+
+    connection = connect_database()
+
+    try:
+        cursor = connection.execute(
+            "SELECT COUNT(*) FROM production"
+        )
+
+        record_count = cursor.fetchone()[0]
+
+    finally:
+        connection.close()
+
+    if record_count == 0:
+        generate_history()
+
+    return True
+
+
+initialize_database()
 connection = connect_database()
 
 try:
