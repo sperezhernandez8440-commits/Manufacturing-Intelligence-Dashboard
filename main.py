@@ -1,4 +1,10 @@
 from analytics import calculate_kpis
+from database import create_table, insert_production
+from datetime import date
+
+create_table()
+
+today = date.today().isoformat()
 
 production_lines = [
     {
@@ -44,6 +50,8 @@ for line in production_lines:
         line["downtime"],
         line["shift_hours"]
     )
+
+    insert_production(today, line)
 
     print("\n==============================")
     print(line["name"])
